@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+{% block title %}Student Portfolio Generator{% endblock %}
+{% block content %}
+
+<section class="spg-hero">
+    <div class="container">
+        <div class="row align-items-center" style="min-height:80vh;">
+            <div class="col-lg-6">
+                <span class="spg-tag">Student Portfolio Generator</span>
+                <h1 class="spg-hero-title">Showcase Your Work.<br>Not Your Resume.</h1>
+                <p class="spg-hero-sub">Build a stunning portfolio website that highlights your projects, skills, and personal brand — download it as a ready-to-deploy ZIP.</p>
+                <div class="d-flex gap-3 mt-4">
+                    <a href="{{ url_for('auth.register') }}" class="spg-btn-primary">Get Started Free</a>
+                    <a href="{{ url_for('auth.login') }}" class="spg-btn-outline">Login</a>
+                </div>
+            </div>
+            <div class="col-lg-6 d-none d-lg-flex justify-content-center">
+                <div class="spg-hero-mockup">
+                    <div class="spg-mock-browser">
+                        <div class="spg-mock-bar"><span></span><span></span><span></span></div>
+                        <div class="spg-mock-body">
+                            <div class="spg-mock-hero-strip"></div>
+                            <div class="spg-mock-grid">
+                                <div class="spg-mock-card-lg"></div>
+                                <div class="spg-mock-card-sm"></div>
+                                <div class="spg-mock-card-sm"></div>
+                                <div class="spg-mock-card-md"></div>
+                                <div class="spg-mock-card-md"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-5 bg-light">
+    <div class="container">
+        <h2 class="spg-section-title text-center mb-5">Three Stunning Designs</h2>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="spg-design-preview spg-design-1">
+                    <div class="spg-dp-inner">
+                        <div class="spg-dp-text-lg">Curating</div>
+                        <div class="spg-dp-text-bold">Experiences.</div>
+                        <div class="spg-dp-line"></div>
+                    </div>
+                </div>
+                <h6 class="mt-3 mb-1 fw-semibold">Minimal Elegant</h6>
+                <p class="text-muted small">Clean white space, serif typography, scroll reveals.</p>
+            </div>
+            <div class="col-md-4">
+                <div class="spg-design-preview spg-design-2">
+                    <div class="spg-dp-inner-dark">
+                        <div class="spg-dp-bento-card"></div>
+                        <div class="spg-dp-bento-row">
+                            <div class="spg-dp-bento-sm"></div>
+                            <div class="spg-dp-bento-sm"></div>
+                        </div>
+                    </div>
+                </div>
+                <h6 class="mt-3 mb-1 fw-semibold">Bento Dark</h6>
+                <p class="text-muted small">Dark grid layout with glowing cards and hover effects.</p>
+            </div>
+            <div class="col-md-4">
+                <div class="spg-design-preview spg-design-3">
+                    <div class="spg-dp-inner-sage">
+                        <div class="spg-dp-sage-card"></div>
+                        <div class="spg-dp-sage-row">
+                            <div class="spg-dp-sage-sm"></div>
+                            <div class="spg-dp-sage-sm"></div>
+                        </div>
+                    </div>
+                </div>
+                <h6 class="mt-3 mb-1 fw-semibold">Bento Sage Green</h6>
+                <p class="text-muted small">Warm sage palette with organic card layouts.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-5">
+    <div class="container">
+        <div class="row g-4 text-center">
+            <div class="col-md-4">
+                <div class="spg-feature-icon"><i class="bi bi-code-slash"></i></div>
+                <h6 class="fw-semibold mt-2">Project-First</h6>
+                <p class="text-muted small">Showcase multiple projects with images, tech tags, live links, and GitHub.</p>
+            </div>
+            <div class="col-md-4">
+                <div class="spg-feature-icon"><i class="bi bi-download"></i></div>
+                <h6 class="fw-semibold mt-2">Download as ZIP</h6>
+                <p class="text-muted small">Get a fully static website — open locally or deploy to GitHub Pages instantly.</p>
+            </div>
+            <div class="col-md-4">
+                <div class="spg-feature-icon"><i class="bi bi-palette2"></i></div>
+                <h6 class="fw-semibold mt-2">3 Unique Designs</h6>
+                <p class="text-muted small">Choose from Minimal, Bento Dark, or Sage Green bento grid layouts.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-5 bg-black text-white text-center">
+    <div class="container py-3">
+        <h2 class="fw-bold mb-3">Ready to build your portfolio?</h2>
+        <p class="text-secondary mb-4">It takes less than 10 minutes to go from nothing to a deployable portfolio.</p>
+        <a href="{{ url_for('auth.register') }}" class="spg-btn-white">Create Your Portfolio →</a>
+    </div>
+</section>
+{% endblock %}

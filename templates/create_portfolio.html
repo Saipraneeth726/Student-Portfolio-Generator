@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}New Portfolio{% endblock %}
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center mt-5">
+        <div class="col-md-5">
+            <div class="spg-auth-card text-center">
+                <i class="bi bi-folder-plus spg-auth-icon"></i>
+                <h5 class="mt-2 mb-1">Create New Portfolio</h5>
+                <p class="text-muted small mb-4">Give your portfolio a title to begin.</p>
+                <form method="POST" action="{{ url_for('portfolio.create') }}">
+                    <div class="mb-4 text-start">
+                        <label class="spg-label">Portfolio Title <span class="text-danger">*</span></label>
+                        <input type="text" name="title" class="form-control spg-input"
+                               placeholder="e.g. My Dev Portfolio 2024" required autofocus>
+                        <div class="form-text">This is for internal reference only.</div>
+                    </div>
+                    <button type="submit" class="btn spg-btn-primary w-100">Continue →</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

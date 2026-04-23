@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ portfolio.display_name or user.full_name }} — Portfolio</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #050505; color: white; }
+
+        .bento-card {
+            background: #111; border: 1px solid #222; border-radius: 24px;
+            transition: all 0.3s ease; overflow: hidden; position: relative;
+        }
+        .bento-card:hover { border-color: #444; transform: translateY(-2px); }
+
+        .gradient-text {
+            background: linear-gradient(to right, #fff, #666);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+
+        .project-img { transition: transform 0.5s ease; }
+        .bento-card:hover .project-img { transform: scale(1.03); }
+
+        .tag-pill { background: #1e1e1e; border: 1px solid #333; color: #aaa; border-radius: 999px; padding: 3px 12px; font-size: 0.75rem; display: inline-block; margin: 2px; }
+
+        .social-icon { transition: all 0.2s; cursor: pointer; padding: 8px; border-radius: 8px; }
+        .social-icon:hover { background: #1e1e1e; }
+    </style>
+</head>
+<body class="p-4 md:p-10">
+    <div class="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-4">
+
+        <!-- Bio Card (spans 2 cols, 2 rows) -->
+        <div class="bento-card md:col-span-2 md:row-span-2 p-8 flex flex-col justify-between min-h-[400px]">
+            <div>
+                {% if portfolio.profile_photo %}
+                <img src="{{ 'images/profile.' + portfolio.profile_photo.rsplit('.',1)[-1] if standalone else url_for('static', filename=portfolio.profile_photo) }}"
+                     class="w-14 h-14 rounded-full object-cover mb-6 border-2 border-zinc-700"
+                     alt="{{ portfolio.display_name }}">
+                {% else %}
+                <div class="w-14 h-14 bg-white rounded-full mb-6 flex items-center justify-center text-black font-bold text-lg">
+                    {{ (portfolio.display_name or user.full_name)[:2].upper() }}
+                </div>
+                {% endif %}
+                <h1 class="text-4xl font-bold leading-tight">
+                    I'm {{ portfolio.display_name or user.full_name }},
+                    {% if portfolio.tagline %}
+                    a <span class="gradient-text">{{ portfolio.tagline }}</span>
+                    {% endif %}
+                </h1>
+            </div>
+            <div>
+                <p class="text-gray-400 text-lg mb-6">{{ portfolio.bio or '' }}</p>
+                {% if portfolio.location %}
+                <p class="text-gray-600 text-sm">📍 {{ portfolio.location }}</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Status / Availability Card -->
+        <div class="bento-card p-8 flex flex-col justify-center items-center text-center">
+            {% if portfolio.availability == 'available' %}
+            <div class="w-3 h-3 bg-green-500 rounded-full animate-pulse mb-3"></div>
+            <span class="text-sm font-semibold uppercase tracking-widest text-gray-400">Available for work</span>
+            {% elif portfolio.availability == 'busy' %}
+            <div class="w-3 h-3 bg-yellow-500 rounded-full animate-pulse mb-3"></div>
+            <span class="text-sm font-semibold uppercase tracking-widest text-gray-400">Busy, but open</span>
+            {% else %}
+            <div class="w-3 h-3 bg-red-500 rounded-full mb-3"></div>
+            <span class="text-sm font-semibold uppercase tracking-widest text-gray-400">Not available</span>
+            {% endif %}
+        </div>
+
+        <!-- Social Links -->
+        <div class="bento-card p-8 flex items-center justify-center gap-4 flex-wrap">
+            {% if portfolio.github_url %}
+            <a href="{{ portfolio.github_url }}" target="_blank"
+               class="social-icon text-gray-300 hover:text-white transition font-bold text-sm">GH</a>
+            {% endif %}
+            {% if portfolio.linkedin_url %}
+            <a href="{{ portfolio.linkedin_url }}" target="_blank"
+               class="social-icon text-gray-300 hover:text-blue-400 transition font-bold text-sm">in</a>
+            {% endif %}
+            {% if portfolio.twitter_url %}
+            <a href="{{ portfolio.twitter_url }}" target="_blank"
+               class="social-icon text-gray-300 hover:text-sky-400 transition font-bold text-sm">𝕏</a>
+            {% endif %}
+            {% if portfolio.website_url %}
+            <a href="{{ portfolio.website_url }}" target="_blank"
+               class="social-icon text-gray-300 hover:text-purple-400 transition font-bold text-sm">Web</a>
+            {% endif %}
+            {% if portfolio.contact_email %}
+            <a href="mailto:{{ portfolio.contact_email }}"
+               class="social-icon text-gray-300 hover:text-green-400 transition font-bold text-sm">✉</a>
+            {% endif %}
+        </div>
+
+        <!-- Projects (each project gets a card spanning 2 cols) -->
+        {% for proj in projects %}
+        <div class="bento-card md:col-span-2 group cursor-pointer">
+            <div class="h-48 bg-zinc-800 overflow-hidden relative">
+                {% if proj.primary_image %}
+                <img src="{{ 'images/' + proj.primary_image.image_path.split('/')[-1] if standalone else url_for('static', filename=proj.primary_image.image_path) }}"
+                     class="project-img w-full h-full object-cover" alt="{{ proj.title }}">
+                {% else %}
+                <div class="w-full h-full flex items-center justify-center text-zinc-600 text-sm">
+                    {{ proj.title }}
+                </div>
+                {% endif %}
+                {% if proj.is_featured %}
+                <span class="absolute top-3 right-3 bg-yellow-500 text-black text-xs font-bold px-2 py-1 rounded-full">
+                    Featured
+                </span>
+                {% endif %}
+            </div>
+            <div class="p-6">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <h3 class="font-bold text-xl mb-1">{{ proj.title }}</h3>
+                        {% if proj.year %}
+                        <p class="text-gray-500 text-sm mb-2">{{ proj.year }}</p>
+                        {% endif %}
+                    </div>
+                    <div class="flex gap-2">
+                        {% if proj.live_url %}
+                        <a href="{{ proj.live_url }}" target="_blank"
+                           class="text-xs text-gray-400 hover:text-white border border-zinc-700 px-3 py-1 rounded-full transition">
+                            Live ↗
+                        </a>
+                        {% endif %}
+                        {% if proj.github_url %}
+                        <a href="{{ proj.github_url }}" target="_blank"
+                           class="text-xs text-gray-400 hover:text-white border border-zinc-700 px-3 py-1 rounded-full transition">
+                            GitHub
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+                {% if proj.description %}
+                <p class="text-gray-400 text-sm mt-2 leading-relaxed">{{ proj.description }}</p>
+                {% endif %}
+                {% if proj.tech_tags %}
+                <div class="mt-3">
+                    {% for tag in proj.tech_tags.split(',') %}
+                        {% if tag.strip() %}
+                        <span class="tag-pill">{{ tag.strip() }}</span>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+
+        <!-- Tech Stack Card -->
+        {% if portfolio.tech_stack %}
+        <div class="bento-card p-8 md:col-span-2">
+            <h4 class="text-gray-500 text-xs font-bold uppercase mb-4 tracking-widest">Tech Stack</h4>
+            <div class="flex flex-wrap gap-2">
+                {% for tag in portfolio.tech_stack.split(',') %}
+                    {% if tag.strip() %}
+                    <span class="bg-zinc-800 border border-zinc-700 px-3 py-1 rounded-full text-sm text-gray-300">
+                        {{ tag.strip() }}
+                    </span>
+                    {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Stats Cards -->
+        {% if portfolio.years_exp %}
+        <div class="bento-card p-8 flex flex-col justify-between">
+            <h4 class="text-gray-500 text-xs font-bold uppercase tracking-widest">Experience</h4>
+            <div class="text-4xl font-bold mt-4">
+                {{ portfolio.years_exp }}
+                <span class="text-base font-normal text-gray-500">Years</span>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if portfolio.projects_count %}
+        <div class="bento-card p-8 flex flex-col justify-between">
+            <h4 class="text-gray-500 text-xs font-bold uppercase tracking-widest">Projects</h4>
+            <div class="text-4xl font-bold mt-4">
+                {{ portfolio.projects_count }}
+                <span class="text-base font-normal text-gray-500">Built</span>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Contact CTA -->
+        <div class="bento-card md:col-span-4 p-10 flex flex-col md:flex-row justify-between items-center bg-white text-black">
+            <h2 class="text-3xl font-bold mb-4 md:mb-0 text-center md:text-left">
+                Let's create something<br>legendary together.
+            </h2>
+            <a href="mailto:{{ portfolio.contact_email or user.email }}"
+               class="bg-black text-white px-10 py-4 rounded-full font-bold hover:scale-105 transition inline-block">
+                Get in touch
+            </a>
+        </div>
+
+    </div>
+</body>
+</html>
