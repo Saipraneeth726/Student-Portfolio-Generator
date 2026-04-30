@@ -1,0 +1,158 @@
+{% extends 'admin/base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard Overview{% endblock %}
+
+{% block content %}
+<!-- Stats Row -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3 col-6">
+        <div class="stat-card">
+            <div class="stat-icon" style="background:#eff6ff;">
+                <i class="bi bi-people-fill text-primary"></i>
+            </div>
+            <div>
+                <div class="stat-num">{{ stats.total_users }}</div>
+                <div class="stat-label">Total Users</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="stat-card">
+            <div class="stat-icon" style="background:#f0fdf4;">
+                <i class="bi bi-collection-fill text-success"></i>
+            </div>
+            <div>
+                <div class="stat-num">{{ stats.total_portfolios }}</div>
+                <div class="stat-label">Portfolios</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="stat-card">
+            <div class="stat-icon" style="background:#fff7ed;">
+                <i class="bi bi-code-slash" style="color:#ea580c;font-size:1.4rem;"></i>
+            </div>
+            <div>
+                <div class="stat-num">{{ stats.total_projects }}</div>
+                <div class="stat-label">Projects</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="stat-card">
+            <div class="stat-icon" style="background:#fdf4ff;">
+                <i class="bi bi-image-fill" style="color:#9333ea;font-size:1.4rem;"></i>
+            </div>
+            <div>
+                <div class="stat-num">{{ stats.total_images }}</div>
+                <div class="stat-label">Images Uploaded</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- New users this week -->
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="admin-card d-flex align-items-center gap-3">
+            <div class="stat-icon" style="background:#fefce8;">
+                <i class="bi bi-person-plus-fill" style="color:#ca8a04;font-size:1.4rem;"></i>
+            </div>
+            <div>
+                <div class="stat-num">{{ stats.new_users_week }}</div>
+                <div class="stat-label">New Users This Week</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Recent Users -->
+    <div class="col-lg-7">
+        <div class="admin-card">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h6 class="fw-bold mb-0">Recent Users</h6>
+                <a href="{{ url_for('admin.users') }}" class="btn btn-sm btn-outline-secondary">View All</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table admin-table mb-0">
+                    <thead>
+                        <tr>
+                            <th>User</th>
+                            <th>Register IP</th>
+                            <th>Portfolios</th>
+                            <th>Joined</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for u in users[:10] %}
+                        <tr>
+                            <td>
+                                <div class="fw-semibold">{{ u.full_name }}</div>
+                                <div class="text-muted small">@{{ u.username }}</div>
+                            </td>
+                            <td>
+                                {% if u.register_ip %}
+                                <span class="badge-ip">{{ u.register_ip }}</span>
+                                {% else %}<span class="text-muted small">—</span>{% endif %}
+                            </td>
+                            <td><span class="badge bg-light text-dark">{{ u.portfolio_count }}</span></td>
+                            <td class="text-muted small">
+                                {{ u.created_at.strftime('%d %b %Y') if u.created_at else '—' }}
+                            </td>
+                            <td>
+                                <a href="{{ url_for('admin.user_detail', user_id=u.id) }}"
+                                   class="btn btn-xs btn-outline-primary" style="font-size:0.75rem;padding:2px 8px;">
+                                    View
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Activity -->
+    <div class="col-lg-5">
+        <div class="admin-card">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h6 class="fw-bold mb-0">Recent Activity</h6>
+                <a href="{{ url_for('admin.logs') }}" class="btn btn-sm btn-outline-secondary">All Logs</a>
+            </div>
+            <div style="max-height:380px;overflow-y:auto;">
+                {% for log in recent_logs %}
+                <div class="d-flex gap-2 align-items-start mb-3 pb-3 border-bottom">
+                    <div class="flex-shrink-0 mt-1">
+                        {% if log.action == 'register' %}
+                            <i class="bi bi-person-plus-fill text-success"></i>
+                        {% elif log.action == 'login' %}
+                            <i class="bi bi-box-arrow-in-right text-primary"></i>
+                        {% else %}
+                            <i class="bi bi-box-arrow-right text-muted"></i>
+                        {% endif %}
+                    </div>
+                    <div class="flex-fill">
+                        <div class="small fw-semibold">
+                            {{ log.full_name }} <span class="text-muted fw-normal">@{{ log.username }}</span>
+                        </div>
+                        <div class="small text-muted">
+                            {{ log.action | capitalize }} ·
+                            <span class="badge-ip">{{ log.ip_address or '—' }}</span>
+                        </div>
+                        <div style="font-size:0.72rem;color:#9ca3af;">
+                            {{ log.created_at.strftime('%d %b %Y %H:%M') if log.created_at else '' }}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+                {% if not recent_logs %}
+                <p class="text-muted small">No activity yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

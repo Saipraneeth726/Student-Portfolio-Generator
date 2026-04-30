@@ -1,0 +1,223 @@
+{% extends 'admin/base.html' %}
+{% block title %}User: {{ user.username }}{% endblock %}
+{% block page_title %}User Detail — {{ user.full_name }}{% endblock %}
+
+{% block content %}
+
+<!-- Back + Delete bar -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <a href="{{ url_for('admin.users') }}" class="btn btn-sm btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i>Back to Users
+    </a>
+    <form method="POST"
+          action="{{ url_for('admin.delete_user', user_id=user.id) }}"
+          onsubmit="return confirm('Permanently delete user {{ user.username }}?\nThis removes ALL their portfolios, projects, and uploaded files.')">
+        <button class="btn btn-sm btn-danger">
+            <i class="bi bi-trash me-1"></i>Delete This User
+        </button>
+    </form>
+</div>
+
+<div class="row g-4">
+
+    <!-- LEFT: identity + uploads -->
+    <div class="col-lg-4">
+
+        <!-- Identity card -->
+        <div class="admin-card mb-4">
+            <div class="d-flex align-items-center gap-3 mb-4">
+                <div style="width:52px;height:52px;border-radius:50%;background:#eff6ff;
+                            display:flex;align-items:center;justify-content:center;
+                            font-weight:800;font-size:1.2rem;color:#1d4ed8;flex-shrink:0;">
+                    {{ user.full_name[:2].upper() if user.full_name else 'U' }}
+                </div>
+                <div>
+                    <div class="fw-bold">{{ user.full_name }}</div>
+                    <div class="text-muted small">@{{ user.username }}</div>
+                </div>
+            </div>
+            <table class="table table-sm mb-0" style="font-size:0.85rem;">
+                <tr>
+                    <td class="text-muted fw-semibold" style="width:110px;">User ID</td>
+                    <td><code>{{ user.id }}</code></td>
+                </tr>
+                <tr>
+                    <td class="text-muted fw-semibold">Email</td>
+                    <td style="word-break:break-all;">{{ user.email }}</td>
+                </tr>
+                <tr>
+                    <td class="text-muted fw-semibold">Joined</td>
+                    <td>{{ user.created_at.strftime('%d %b %Y, %H:%M') if user.created_at else '—' }}</td>
+                </tr>
+                <tr>
+                    <td class="text-muted fw-semibold">Portfolios</td>
+                    <td><span class="badge bg-primary bg-opacity-10 text-primary">{{ portfolios|length }}</span></td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- Uploads card -->
+        <div class="admin-card">
+            <h6 class="fw-bold mb-3">
+                <i class="bi bi-cloud-upload me-2 text-primary"></i>Uploaded Files
+            </h6>
+
+            {% if uploads.profile_photos %}
+            <p class="text-muted small fw-semibold mb-2">
+                Profile Photos ({{ uploads.profile_photos|length }})
+            </p>
+            {% for ph in uploads.profile_photos %}
+            <div class="d-flex align-items-center gap-2 mb-2 p-2 rounded" style="background:#f9fafb;">
+                <i class="bi bi-person-circle text-muted"></i>
+                <div class="flex-fill" style="min-width:0;">
+                    <div class="small fw-medium text-truncate">{{ ph.title }}</div>
+                    <div class="small text-muted text-truncate" style="font-size:0.72rem;">
+                        {{ ph.profile_photo.split('/')[-1] if ph.profile_photo else '—' }}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+            {% endif %}
+
+            {% if uploads.project_images %}
+            <p class="text-muted small fw-semibold mb-2 mt-3">
+                Project Images ({{ uploads.project_images|length }})
+            </p>
+            {% for img in uploads.project_images %}
+            <div class="d-flex align-items-center gap-2 mb-2 p-2 rounded" style="background:#f9fafb;">
+                <i class="bi bi-image text-muted"></i>
+                <div class="flex-fill" style="min-width:0;">
+                    <div class="small fw-medium text-truncate">{{ img.project_title }}</div>
+                    <div class="small text-muted text-truncate" style="font-size:0.72rem;">
+                        {{ img.image_path.split('/')[-1] if img.image_path else '—' }}
+                    </div>
+                    <div style="font-size:0.7rem;color:#9ca3af;">
+                        Portfolio: {{ img.portfolio_title }}
+                        {% if img.is_primary %} · <span style="color:#0d6efd;">Primary</span>{% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+            {% endif %}
+
+            {% if not uploads.profile_photos and not uploads.project_images %}
+            <p class="text-muted small mb-0">No files uploaded yet.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- RIGHT: portfolios + logs -->
+    <div class="col-lg-8">
+
+        <!-- Portfolios -->
+        <div class="admin-card mb-4">
+            <h6 class="fw-bold mb-3">
+                <i class="bi bi-collection me-2 text-primary"></i>
+                Portfolios ({{ portfolios|length }})
+            </h6>
+            {% if portfolios %}
+            <div class="table-responsive">
+                <table class="table admin-table mb-0">
+                    <thead>
+                        <tr>
+                            <th>Title</th>
+                            <th>Template</th>
+                            <th>Status</th>
+                            <th>Last Updated</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for p in portfolios %}
+                        <tr>
+                            <td>
+                                <div class="fw-semibold small">{{ p.title }}</div>
+                                {% if p.display_name %}
+                                <div class="text-muted" style="font-size:0.72rem;">
+                                    {{ p.display_name }}
+                                </div>
+                                {% endif %}
+                            </td>
+                            <td class="small text-muted">{{ p.template_name or '—' }}</td>
+                            <td>
+                                {% if p.is_finalized %}
+                                <span class="badge-active">Finalized</span>
+                                {% else %}
+                                <span style="background:#f3f4f6;color:#6b7280;border-radius:20px;
+                                             padding:2px 10px;font-size:0.72rem;font-weight:600;">
+                                    Draft
+                                </span>
+                                {% endif %}
+                            </td>
+                            <td class="text-muted small">
+                                {{ p.updated_at.strftime('%d %b %Y') if p.updated_at else '—' }}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-muted small mb-0">No portfolios created yet.</p>
+            {% endif %}
+        </div>
+
+        <!-- Activity / IP Logs -->
+        <div class="admin-card">
+            <h6 class="fw-bold mb-3">
+                <i class="bi bi-activity me-2 text-primary"></i>
+                Activity Log ({{ logs|length }} entries)
+            </h6>
+            {% if logs %}
+            <div class="table-responsive" style="max-height:360px;overflow-y:auto;">
+                <table class="table admin-table mb-0">
+                    <thead>
+                        <tr>
+                            <th>Action</th>
+                            <th>IP Address</th>
+                            <th>Browser / Device</th>
+                            <th>Time</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for log in logs %}
+                        <tr>
+                            <td>
+                                {% if log.action == 'register' %}
+                                <span class="badge text-bg-success" style="font-size:0.72rem;">
+                                    Register
+                                </span>
+                                {% elif log.action == 'login' %}
+                                <span class="badge text-bg-primary" style="font-size:0.72rem;">
+                                    Login
+                                </span>
+                                {% else %}
+                                <span class="badge text-bg-secondary" style="font-size:0.72rem;">
+                                    Logout
+                                </span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <span class="badge-ip">{{ log.ip_address or '—' }}</span>
+                            </td>
+                            <td class="text-muted small" style="max-width:200px;">
+                                <span style="display:block;white-space:nowrap;overflow:hidden;
+                                             text-overflow:ellipsis;font-size:0.72rem;">
+                                    {{ log.user_agent[:75] if log.user_agent else '—' }}
+                                </span>
+                            </td>
+                            <td class="text-muted small" style="white-space:nowrap;">
+                                {{ log.created_at.strftime('%d %b %Y %H:%M') if log.created_at else '—' }}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-muted small mb-0">No activity recorded yet.</p>
+            {% endif %}
+        </div>
+
+    </div>
+</div>
+{% endblock %}

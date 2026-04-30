@@ -1,0 +1,90 @@
+{% extends 'admin/base.html' %}
+{% block title %}Users{% endblock %}
+{% block page_title %}All Users ({{ users|length }}){% endblock %}
+
+{% block content %}
+<!-- Search bar -->
+<div class="admin-card mb-4">
+    <form method="GET" class="d-flex gap-3 align-items-center">
+        <input type="text" name="q" class="admin-search" placeholder="Search by name, username, email..."
+               value="{{ search }}">
+        <button class="btn btn-primary btn-sm">Search</button>
+        {% if search %}
+        <a href="{{ url_for('admin.users') }}" class="btn btn-sm btn-outline-secondary">Clear</a>
+        {% endif %}
+        <span class="text-muted small ms-auto">{{ users|length }} user(s) found</span>
+    </form>
+</div>
+
+<div class="admin-card">
+    <div class="table-responsive">
+        <table class="table admin-table mb-0">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>User</th>
+                    <th>Email</th>
+                    <th>Register IP</th>
+                    <th>Last IP</th>
+                    <th>Portfolios</th>
+                    <th>Projects</th>
+                    <th>Joined</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in users %}
+                <tr>
+                    <td class="text-muted small">{{ u.id }}</td>
+                    <td>
+                        <div class="fw-semibold">{{ u.full_name }}</div>
+                        <div class="text-muted small">@{{ u.username }}</div>
+                    </td>
+                    <td class="small text-muted">{{ u.email }}</td>
+                    <td>
+                        {% if u.register_ip %}
+                        <span class="badge-ip">{{ u.register_ip }}</span>
+                        {% else %}<span class="text-muted small">—</span>{% endif %}
+                    </td>
+                    <td>
+                        {% if u.last_ip %}
+                        <span class="badge-ip">{{ u.last_ip }}</span>
+                        {% else %}<span class="text-muted small">—</span>{% endif %}
+                    </td>
+                    <td class="text-center">
+                        <span class="badge bg-primary bg-opacity-10 text-primary">
+                            {{ u.portfolio_count }}
+                        </span>
+                    </td>
+                    <td class="text-center">
+                        <span class="badge bg-secondary bg-opacity-10 text-secondary">
+                            {{ u.project_count }}
+                        </span>
+                    </td>
+                    <td class="text-muted small">
+                        {{ u.created_at.strftime('%d %b %Y') if u.created_at else '—' }}
+                    </td>
+                    <td>
+                        <div class="d-flex gap-1">
+                            <a href="{{ url_for('admin.user_detail', user_id=u.id) }}"
+                               class="btn btn-sm btn-outline-primary" style="font-size:0.75rem;">
+                                <i class="bi bi-eye"></i> View
+                            </a>
+                            <form method="POST"
+                                  action="{{ url_for('admin.delete_user', user_id=u.id) }}"
+                                  onsubmit="return confirm('Permanently delete user {{ u.username }}?\nThis removes all their portfolios, projects, and uploaded files.')">
+                                <button class="btn btn-sm btn-outline-danger" style="font-size:0.75rem;">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="9" class="text-center text-muted py-4">No users found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

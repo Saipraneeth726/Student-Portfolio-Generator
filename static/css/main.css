@@ -1,0 +1,426 @@
+/* ============================================================
+   main.css — Portfolio Generator Admin UI
+   Minimalist, clean, professional
+   ============================================================ */
+
+:root {
+    --blue:       #0d6efd;
+    --blue-dark:  #0a58ca;
+    --blue-light: #e7f0ff;
+    --green:      #198754;
+    --green-light:#e8f5e9;
+    --black:      #111827;
+    --gray:       #6b7280;
+    --gray-light: #f9fafb;
+    --border:     #e5e7eb;
+    --radius:     8px;
+    --font:       'Segoe UI', system-ui, -apple-system, Arial, sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+    font-family: var(--font);
+    font-size: 14.5px;
+    color: var(--black);
+    background: #fff;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+main { flex: 1; }
+
+/* ── Navbar ── */
+.spg-nav {
+    background: #fff;
+    border-bottom: 1px solid var(--border);
+    padding: 14px 0;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+}
+
+.spg-brand {
+    font-weight: 700;
+    font-size: 1rem;
+    color: var(--black);
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+.spg-brand i { color: var(--blue); }
+
+.spg-nav-link {
+    color: #4b5563;
+    text-decoration: none;
+    font-size: 0.875rem;
+    padding: 5px 10px;
+    border-radius: var(--radius);
+    transition: background 0.15s, color 0.15s;
+}
+.spg-nav-link:hover { background: var(--blue-light); color: var(--blue); }
+
+/* ── Buttons ── */
+.spg-btn-primary, .btn.spg-btn-primary {
+    background: var(--blue);
+    color: #fff;
+    border: 1px solid var(--blue);
+    border-radius: var(--radius);
+    padding: 8px 20px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    cursor: pointer;
+    transition: background 0.15s;
+}
+.spg-btn-primary:hover, .btn.spg-btn-primary:hover {
+    background: var(--blue-dark);
+    border-color: var(--blue-dark);
+    color: #fff;
+}
+
+.spg-btn-outline, .btn.spg-btn-outline {
+    background: transparent;
+    color: var(--black);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 8px 20px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+}
+.spg-btn-outline:hover, .btn.spg-btn-outline:hover {
+    background: var(--gray-light);
+    border-color: #9ca3af;
+    color: var(--black);
+}
+
+.spg-btn-sm {
+    background: var(--blue);
+    color: #fff;
+    border: 1px solid var(--blue);
+    border-radius: 6px;
+    padding: 5px 14px;
+    font-size: 0.82rem;
+    font-weight: 500;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    cursor: pointer;
+    transition: background 0.15s;
+}
+.spg-btn-sm:hover { background: var(--blue-dark); color: #fff; }
+
+.spg-btn-white {
+    background: #fff;
+    color: var(--black);
+    border: none;
+    border-radius: 999px;
+    padding: 12px 32px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    cursor: pointer;
+    transition: opacity 0.15s;
+}
+.spg-btn-white:hover { opacity: 0.9; color: var(--black); }
+
+/* ── Auth Card ── */
+.spg-auth-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 36px 32px;
+    margin: 20px 0;
+}
+.spg-auth-icon { font-size: 2rem; color: var(--blue); display: block; }
+
+/* ── Form Controls ── */
+.spg-label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #374151;
+    margin-bottom: 4px;
+    display: block;
+}
+.spg-input {
+    border: 1px solid #d1d5db;
+    border-radius: var(--radius);
+    padding: 8px 12px;
+    font-size: 0.875rem;
+    color: var(--black);
+    transition: border-color 0.15s, box-shadow 0.15s;
+    width: 100%;
+    font-family: var(--font);
+}
+.spg-input:focus {
+    border-color: var(--blue);
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(13,110,253,0.1);
+}
+.spg-eye-btn {
+    background: #f9fafb;
+    border: 1px solid #d1d5db;
+    border-left: none;
+    border-radius: 0 var(--radius) var(--radius) 0;
+    padding: 8px 12px;
+    cursor: pointer;
+    color: #6b7280;
+}
+
+/* ── Links ── */
+.spg-link { color: var(--blue); text-decoration: none; font-weight: 500; }
+.spg-link:hover { text-decoration: underline; }
+
+/* ── Badges ── */
+.spg-badge-green {
+    background: var(--green-light); color: var(--green);
+    padding: 2px 8px; border-radius: 20px;
+    font-size: 0.7rem; font-weight: 600;
+    display: inline-flex; align-items: center;
+}
+.spg-badge-gray {
+    background: #f3f4f6; color: #6b7280;
+    padding: 2px 8px; border-radius: 20px;
+    font-size: 0.7rem; font-weight: 600;
+    display: inline-flex; align-items: center;
+}
+
+/* ── Progress ── */
+.spg-progress-track {
+    height: 5px; background: #e5e7eb;
+    border-radius: 10px; overflow: hidden;
+}
+.spg-progress-fill {
+    height: 100%; background: var(--blue);
+    border-radius: 10px; transition: width 0.4s;
+}
+
+/* ── Portfolio Cards ── */
+.spg-portfolio-card {
+    background: #fff; border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 20px;
+    transition: border-color 0.15s;
+}
+.spg-portfolio-card:hover { border-color: #9ca3af; }
+
+/* ── Empty State ── */
+.spg-empty-state {
+    text-align: center; padding: 60px 20px;
+    background: var(--gray-light); border-radius: var(--radius);
+    border: 1px dashed var(--border);
+}
+
+/* ── Form Sections ── */
+.spg-form-section {
+    background: #fff; border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 20px 22px; margin-bottom: 16px;
+}
+.spg-form-heading {
+    font-size: 0.82rem; font-weight: 700; color: #374151;
+    margin-bottom: 14px; display: flex; align-items: center;
+}
+
+/* ── Steps Bar ── */
+.spg-steps-bar {
+    display: flex; align-items: center; gap: 0;
+    overflow-x: auto; padding-bottom: 4px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 14px; margin-bottom: 0;
+}
+.spg-step {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 0.8rem; font-weight: 500; color: #9ca3af;
+    white-space: nowrap;
+}
+.spg-step-num {
+    width: 24px; height: 24px; border-radius: 50%;
+    background: #e5e7eb; color: #9ca3af;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 0.72rem; font-weight: 700;
+}
+.spg-step-active { color: var(--blue); }
+.spg-step-active .spg-step-num { background: var(--blue); color: #fff; }
+.spg-step-done { color: var(--green); }
+.spg-step-done .spg-step-num { background: var(--green); color: #fff; }
+.spg-step-connector {
+    flex: 1; height: 1px; background: var(--border);
+    min-width: 20px; max-width: 60px; margin: 0 6px;
+}
+.spg-conn-done { background: var(--green); }
+
+/* ── Profile Photo ── */
+.spg-photo-circle {
+    width: 120px; height: 120px; border-radius: 50%;
+    object-fit: cover; border: 2px solid var(--border);
+    display: block; margin: 0 auto;
+}
+.spg-photo-placeholder {
+    width: 120px; height: 120px; border-radius: 50%;
+    background: var(--gray-light); border: 2px dashed var(--border);
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto;
+}
+
+/* ── Skill Tags ── */
+.spg-skill-tag {
+    display: inline-flex; align-items: center;
+    background: var(--blue-light); color: var(--blue);
+    border-radius: 4px; padding: 3px 10px;
+    font-size: 0.78rem; font-weight: 500;
+    margin: 2px;
+}
+.spg-tech-tag-sm {
+    display: inline-block;
+    background: #f3f4f6; color: #374151;
+    border-radius: 4px; padding: 1px 7px;
+    font-size: 0.72rem; font-weight: 500;
+    margin: 1px;
+}
+.spg-tag-preview { min-height: 32px; }
+
+/* ── Template Cards ── */
+.spg-tmpl-card {
+    background: #fff; border: 2px solid var(--border);
+    border-radius: 12px; overflow: hidden;
+    cursor: pointer; transition: border-color 0.15s, box-shadow 0.15s;
+}
+.spg-tmpl-card:hover { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(13,110,253,0.08); }
+.spg-tmpl-selected { border-color: var(--blue) !important; box-shadow: 0 0 0 3px rgba(13,110,253,0.12) !important; }
+.spg-tmpl-preview { height: 200px; overflow: hidden; }
+.spg-tmpl-footer {
+    padding: 12px 16px; border-top: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center;
+}
+
+/* ── Project Card in list ── */
+.spg-project-card {
+    background: #fff; border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 16px;
+    transition: border-color 0.15s;
+}
+.spg-project-card:hover { border-color: #9ca3af; }
+.spg-proj-thumb { width: 80px; flex-shrink: 0; }
+.spg-proj-img {
+    width: 80px; height: 80px; border-radius: 6px;
+    object-fit: cover; border: 1px solid var(--border);
+}
+.spg-proj-img-placeholder {
+    width: 80px; height: 80px; border-radius: 6px;
+    background: var(--gray-light); border: 1px dashed var(--border);
+    display: flex; align-items: center; justify-content: center;
+}
+
+/* ── Image thumbnails in add project form ── */
+.spg-img-thumbs { display: flex; flex-wrap: wrap; gap: 6px; }
+
+/* ── Image management cards in edit_project ── */
+.spg-img-manage-card { position: relative; }
+.spg-img-primary-badge {
+    position: absolute; top: 4px; left: 4px;
+    background: var(--blue); color: #fff;
+    font-size: 0.65rem; padding: 2px 6px; border-radius: 4px;
+    font-weight: 600;
+}
+.spg-img-del-btn {
+    position: absolute; top: 4px; right: 4px;
+    background: rgba(0,0,0,0.6); color: #fff; border: none;
+    border-radius: 50%; width: 22px; height: 22px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.75rem; cursor: pointer;
+    padding: 0;
+}
+.spg-img-del-btn:hover { background: #dc3545; }
+
+/* ── Section Title ── */
+.spg-section-title { font-size: 1.4rem; font-weight: 700; color: var(--black); }
+
+/* ── Feature Icon ── */
+.spg-feature-icon { font-size: 1.6rem; color: var(--blue); }
+
+/* ── Landing Hero ── */
+.spg-hero { padding: 60px 0 40px; }
+.spg-hero-title { font-size: 2.6rem; font-weight: 800; line-height: 1.15; color: var(--black); margin-bottom: 14px; }
+.spg-hero-sub { font-size: 1rem; color: #6b7280; max-width: 480px; }
+
+.spg-tag {
+    display: inline-block; background: var(--blue-light); color: var(--blue);
+    border-radius: 20px; padding: 3px 12px; font-size: 0.75rem; font-weight: 600;
+    margin-bottom: 12px;
+}
+
+/* ── Mock browser hero visual ── */
+.spg-hero-mockup { padding: 20px; }
+.spg-mock-browser {
+    background: #fff; border: 1px solid var(--border);
+    border-radius: 12px; overflow: hidden;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.08);
+    width: 340px;
+}
+.spg-mock-bar {
+    background: #f3f4f6; border-bottom: 1px solid var(--border);
+    padding: 8px 14px; display: flex; gap: 6px; align-items: center;
+}
+.spg-mock-bar span {
+    width: 10px; height: 10px; border-radius: 50%;
+    display: inline-block;
+}
+.spg-mock-bar span:nth-child(1) { background: #ef4444; }
+.spg-mock-bar span:nth-child(2) { background: #f59e0b; }
+.spg-mock-bar span:nth-child(3) { background: #10b981; }
+.spg-mock-body { padding: 14px; }
+.spg-mock-hero-strip { height: 40px; background: #111; border-radius: 6px; margin-bottom: 10px; }
+.spg-mock-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.spg-mock-card-lg { background: #f3f4f6; border-radius: 6px; height: 60px; grid-row: span 2; }
+.spg-mock-card-sm { background: #e5e7eb; border-radius: 6px; height: 26px; }
+.spg-mock-card-md { background: #f9fafb; border: 1px solid var(--border); border-radius: 6px; height: 26px; }
+
+/* ── Design Previews on landing ── */
+.spg-design-preview {
+    height: 200px; border-radius: 12px; overflow: hidden;
+    border: 1px solid var(--border);
+}
+.spg-design-1 { background: #fafafa; }
+.spg-design-2 { background: #050505; }
+.spg-design-3 { background: #f4f7f4; }
+.spg-dp-inner { padding: 20px; display: flex; flex-direction: column; justify-content: center; height: 100%; }
+.spg-dp-text-lg { font-family: Georgia, serif; font-style: italic; font-size: 20px; color: #1a1a1a; }
+.spg-dp-text-bold { font-weight: 800; font-size: 22px; color: #1a1a1a; margin-bottom: 10px; }
+.spg-dp-line { width: 40px; height: 2px; background: #1a1a1a; }
+.spg-dp-inner-dark { padding: 10px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; height: 100%; }
+.spg-dp-bento-card { background: #111; border-radius: 8px; border: 1px solid #222; grid-row: span 2; }
+.spg-dp-bento-row { display: grid; gap: 6px; }
+.spg-dp-bento-sm { background: #111; border-radius: 8px; border: 1px solid #222; height: 100%; }
+.spg-dp-inner-sage { padding: 10px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; height: 100%; }
+.spg-dp-sage-card { background: #fff; border-radius: 10px; border: 1px solid #e8eee8; grid-row: span 2; }
+.spg-dp-sage-row { display: grid; gap: 6px; }
+.spg-dp-sage-sm { background: #fff; border-radius: 10px; border: 1px solid #e8eee8; height: 100%; }
+
+/* ── Footer ── */
+.spg-footer {
+    border-top: 1px solid var(--border); padding: 16px 0;
+    background: #fff; margin-top: 40px;
+}
+
+/* ── Responsive ── */
+@media (max-width: 768px) {
+    .spg-hero-title { font-size: 1.8rem; }
+    .spg-auth-card { padding: 24px 18px; }
+}
+
+/* ── Print ── */
+@media print {
+    .spg-nav, .spg-footer { display: none !important; }
+}

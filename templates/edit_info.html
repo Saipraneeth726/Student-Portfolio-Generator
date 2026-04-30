@@ -1,0 +1,229 @@
+{% extends 'base.html' %}
+{% block title %}Edit Portfolio Info{% endblock %}
+{% block content %}
+<div class="container py-4">
+
+    <!-- Breadcrumb + Steps -->
+    <div class="spg-steps-bar mb-4">
+        <div class="spg-step spg-step-active">
+            <span class="spg-step-num">1</span> Portfolio Info
+        </div>
+        <div class="spg-step-connector"></div>
+        <div class="spg-step">
+            <span class="spg-step-num">2</span> Projects
+        </div>
+        <div class="spg-step-connector"></div>
+        <div class="spg-step">
+            <span class="spg-step-num">3</span> Template
+        </div>
+        <div class="spg-step-connector"></div>
+        <div class="spg-step">
+            <span class="spg-step-num">4</span> Preview & Download
+        </div>
+    </div>
+
+    <!-- Completion bar -->
+    <div class="d-flex align-items-center gap-3 mb-4">
+        <div class="spg-progress-track flex-fill">
+            <div class="spg-progress-fill" style="width:{{ completion }}%"></div>
+        </div>
+        <span class="text-muted small">{{ completion }}% complete</span>
+    </div>
+
+    <form method="POST" enctype="multipart/form-data">
+        <div class="row g-4">
+
+            <!-- LEFT: Main fields -->
+            <div class="col-lg-8">
+
+                <!-- Identity -->
+                <div class="spg-form-section">
+                    <h6 class="spg-form-heading"><i class="bi bi-person-circle me-2"></i>Identity</h6>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="spg-label">Display Name <span class="text-danger">*</span></label>
+                            <input type="text" name="display_name" class="form-control spg-input"
+                                   value="{{ portfolio.display_name or '' }}"
+                                   placeholder="e.g. Ravi Kumar">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="spg-label">Title / Role <span class="text-danger">*</span></label>
+                            <input type="text" name="tagline" class="form-control spg-input"
+                                   value="{{ portfolio.tagline or '' }}"
+                                   placeholder="e.g. Frontend Developer & UI Designer">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="spg-label">Location</label>
+                            <input type="text" name="location" class="form-control spg-input"
+                                   value="{{ portfolio.location or '' }}"
+                                   placeholder="e.g. Hyderabad, India">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="spg-label">Availability</label>
+                            <select name="availability" class="form-select spg-input">
+                                <option value="available" {% if portfolio.availability == 'available' %}selected{% endif %}>🟢 Available for work</option>
+                                <option value="busy"      {% if portfolio.availability == 'busy' %}selected{% endif %}>🟡 Busy but open</option>
+                                <option value="not_available" {% if portfolio.availability == 'not_available' %}selected{% endif %}>🔴 Not available</option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label class="spg-label">Short Bio <span class="text-danger">*</span></label>
+                            <textarea name="bio" class="form-control spg-input" rows="3"
+                                      placeholder="2–3 lines about yourself, your focus, and what drives you...">{{ portfolio.bio or '' }}</textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Contact & Socials -->
+                <div class="spg-form-section">
+                    <h6 class="spg-form-heading"><i class="bi bi-link-45deg me-2"></i>Contact & Social Links</h6>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="spg-label">Contact Email <span class="text-danger">*</span></label>
+                            <input type="email" name="contact_email" class="form-control spg-input"
+                                   value="{{ portfolio.contact_email or '' }}"
+                                   placeholder="hello@yourname.com">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="spg-label">GitHub URL</label>
+                            <input type="url" name="github_url" class="form-control spg-input"
+                                   value="{{ portfolio.github_url or '' }}"
+                                   placeholder="https://github.com/yourname">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="spg-label">LinkedIn URL</label>
+                            <input type="url" name="linkedin_url" class="form-control spg-input"
+                                   value="{{ portfolio.linkedin_url or '' }}"
+                                   placeholder="https://linkedin.com/in/yourname">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="spg-label">Twitter / X URL</label>
+                            <input type="url" name="twitter_url" class="form-control spg-input"
+                                   value="{{ portfolio.twitter_url or '' }}"
+                                   placeholder="https://twitter.com/yourhandle">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="spg-label">Personal Website</label>
+                            <input type="url" name="website_url" class="form-control spg-input"
+                                   value="{{ portfolio.website_url or '' }}"
+                                   placeholder="https://yoursite.com">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tech Stack -->
+                <div class="spg-form-section">
+                    <h6 class="spg-form-heading"><i class="bi bi-tools me-2"></i>Tech Stack / Skills</h6>
+                    <label class="spg-label">Technologies (comma-separated)</label>
+                    <input type="text" name="tech_stack" class="form-control spg-input"
+                           value="{{ portfolio.tech_stack or '' }}"
+                           placeholder="React, Next.js, Figma, Node.js, Python, MongoDB">
+                    <div class="form-text">These appear as tags on your portfolio.</div>
+                    <div class="spg-tag-preview mt-2" id="tagPreview">
+                        {% if portfolio.tech_stack %}
+                            {% for tag in portfolio.tech_stack.split(',') %}
+                                {% if tag.strip() %}
+                                <span class="spg-skill-tag">{{ tag.strip() }}</span>
+                                {% endif %}
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Stats & Quote (for design2/design3) -->
+                <div class="spg-form-section">
+                    <h6 class="spg-form-heading"><i class="bi bi-bar-chart me-2"></i>Stats & Quote <span class="text-muted fw-normal small">(optional — used in Bento templates)</span></h6>
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="spg-label">Years Experience</label>
+                            <input type="text" name="years_exp" class="form-control spg-input"
+                                   value="{{ portfolio.years_exp or '' }}"
+                                   placeholder="e.g. 05+">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="spg-label">Projects Count</label>
+                            <input type="text" name="projects_count" class="form-control spg-input"
+                                   value="{{ portfolio.projects_count or '' }}"
+                                   placeholder="e.g. 20+">
+                        </div>
+                        <div class="col-12">
+                            <label class="spg-label">Favourite Quote</label>
+                            <input type="text" name="quote" class="form-control spg-input"
+                                   value="{{ portfolio.quote or '' }}"
+                                   placeholder="&quot;A quote that defines your philosophy...&quot;">
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- RIGHT: Photo + Actions -->
+            <div class="col-lg-4">
+                <div class="spg-form-section" style="position:sticky;top:80px;">
+                    <h6 class="spg-form-heading"><i class="bi bi-camera me-2"></i>Profile Photo</h6>
+                    <div class="text-center mb-3">
+                        {% if portfolio.profile_photo %}
+                        <img src="{{ url_for('static', filename=portfolio.profile_photo) }}"
+                             class="spg-photo-circle" id="photoPreview" alt="Profile">
+                        {% else %}
+                        <div class="spg-photo-placeholder" id="photoPlaceholder">
+                            <i class="bi bi-person" style="font-size:2.5rem;color:#ccc;"></i>
+                        </div>
+                        <img src="" class="spg-photo-circle d-none" id="photoPreview" alt="Profile">
+                        {% endif %}
+                    </div>
+                    <input type="file" name="profile_photo" id="photoInput"
+                           class="form-control spg-input" accept="image/png,image/jpeg,image/jpg,image/webp,image/gif">
+                    <div class="form-text text-center mt-1">PNG/JPG/WebP · Max 10MB</div>
+
+                    <div class="d-grid gap-2 mt-4">
+                        <button type="submit" name="action" value="save" class="btn spg-btn-outline">
+                            <i class="bi bi-floppy me-1"></i>Save
+                        </button>
+                        <button type="submit" name="action" value="next" class="btn spg-btn-primary">
+                            Next: Add Projects →
+                        </button>
+                    </div>
+
+                    <!-- Danger zone -->
+                    <div class="mt-3 pt-3" style="border-top:1px solid #fee2e2;">
+                        <form method="POST"
+                              action="{{ url_for('portfolio.delete', portfolio_id=portfolio.id) }}"
+                              onsubmit="return confirm('Delete \'{{ portfolio.title }}\'?\nThis will permanently remove this portfolio and all its projects. This cannot be undone.')">
+                            <button type="submit" class="btn btn-outline-danger w-100" style="font-size:0.85rem;">
+                                <i class="bi bi-trash me-1"></i>Delete This Portfolio
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Photo preview
+document.getElementById('photoInput').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+        const preview = document.getElementById('photoPreview');
+        const placeholder = document.getElementById('photoPlaceholder');
+        preview.src = ev.target.result;
+        preview.classList.remove('d-none');
+        if (placeholder) placeholder.classList.add('d-none');
+    };
+    reader.readAsDataURL(file);
+});
+
+// Tech tag live preview
+document.querySelector('input[name="tech_stack"]').addEventListener('input', function() {
+    const container = document.getElementById('tagPreview');
+    const tags = this.value.split(',').map(t => t.trim()).filter(Boolean);
+    container.innerHTML = tags.map(t => `<span class="spg-skill-tag">${t}</span>`).join('');
+});
+</script>
+{% endblock %}

@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+{% block title %}Edit Project — {{ project.title }}{% endblock %}
+{% block content %}
+<div class="container py-4">
+    <div class="mb-4">
+        <a href="{{ url_for('portfolio.manage_projects', portfolio_id=portfolio.id) }}"
+           class="spg-link small"><i class="bi bi-arrow-left me-1"></i>Back to Projects</a>
+        <h5 class="mt-2 mb-0">Edit Project</h5>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="spg-form-section">
+                <form method="POST" enctype="multipart/form-data">
+                    <div class="mb-3">
+                        <label class="spg-label">Project Title <span class="text-danger">*</span></label>
+                        <input type="text" name="title" class="form-control spg-input"
+                               value="{{ project.title }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="spg-label">Description</label>
+                        <textarea name="description" class="form-control spg-input" rows="4">{{ project.description or '' }}</textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="spg-label">Tech Stack (comma-separated)</label>
+                        <input type="text" name="tech_tags" class="form-control spg-input"
+                               value="{{ project.tech_tags or '' }}"
+                               placeholder="React, Node.js, MongoDB">
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label class="spg-label">Live URL</label>
+                            <input type="url" name="live_url" class="form-control spg-input"
+                                   value="{{ project.live_url or '' }}">
+                        </div>
+                        <div class="col-6">
+                            <label class="spg-label">GitHub URL</label>
+                            <input type="url" name="github_url" class="form-control spg-input"
+                                   value="{{ project.github_url or '' }}">
+                        </div>
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label class="spg-label">Year</label>
+                            <input type="text" name="year" class="form-control spg-input"
+                                   value="{{ project.year or '' }}">
+                        </div>
+                        <div class="col-6">
+                            <label class="spg-label">Sort Order</label>
+                            <input type="number" name="sort_order" class="form-control spg-input"
+                                   value="{{ project.sort_order or 0 }}" min="0">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="spg-label">Add More Images</label>
+                        <input type="file" name="project_images" class="form-control spg-input"
+                               multiple accept="image/*">
+                    </div>
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="is_featured"
+                                   id="isFeatured" {% if project.is_featured %}checked{% endif %}>
+                            <label class="form-check-label small" for="isFeatured">
+                                ⭐ Featured project
+                            </label>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn spg-btn-primary">Save Changes</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Image management -->
+        <div class="col-lg-5">
+            <div class="spg-form-section">
+                <h6 class="spg-form-heading">Project Images ({{ images|length }})</h6>
+                {% if images %}
+                <div class="row g-2">
+                    {% for img in images %}
+                    <div class="col-6">
+                        <div class="spg-img-manage-card">
+                            <img src="{{ url_for('static', filename=img.image_path) }}"
+                                 class="w-100" style="height:100px;object-fit:cover;border-radius:6px;" alt="">
+                            {% if img.is_primary %}
+                            <span class="spg-img-primary-badge">Primary</span>
+                            {% endif %}
+                            <form method="POST"
+                                  action="{{ url_for('portfolio.delete_img', portfolio_id=portfolio.id, proj_id=project.id, img_id=img.id) }}"
+                                  onsubmit="return confirm('Remove this image?')">
+                                <button class="spg-img-del-btn" title="Remove">
+                                    <i class="bi bi-x"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-muted small">No images uploaded yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

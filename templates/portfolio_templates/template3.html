@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ portfolio.display_name or user.full_name }} — Portfolio</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --sage-50: #f4f7f4; --sage-100: #e8eee8; --sage-200: #d1ddd1;
+            --sage-600: #7a8d7a; --sage-800: #4a5a4a; --earth-900: #2d332d;
+        }
+        body { background-color: var(--sage-50); color: var(--earth-900); font-family: 'Plus Jakarta Sans', sans-serif; overflow-x: hidden; }
+
+        .bento-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.5rem;
+        }
+
+        .card {
+            background: white; border: 1px solid rgba(0,0,0,0.05);
+            border-radius: 32px; padding: 2rem;
+            transition: all 0.5s cubic-bezier(0.23,1,0.32,1);
+            position: relative; overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.02);
+        }
+        .card:hover {
+            border-color: var(--sage-200); transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(74,90,74,0.08);
+        }
+        .card-accent { background: var(--sage-600); color: white; border: none; }
+        .card-dark { background: var(--earth-900); color: var(--sage-100); }
+
+        .glow {
+            position: absolute; width: 150px; height: 150px;
+            background: radial-gradient(circle, rgba(122,141,122,0.15) 0%, transparent 70%);
+            pointer-events: none; opacity: 0; transition: opacity 0.3s;
+        }
+        .card:hover .glow { opacity: 1; }
+
+        .tag { background: var(--sage-100); color: var(--sage-800); padding: 4px 12px; border-radius: 99px; font-size: 0.75rem; font-weight: 600; display: inline-block; margin: 2px; }
+
+        .project-card-inner { background: #eef2ee; border-radius: 20px; overflow: hidden; }
+        .project-img-cover { transition: transform 0.5s ease; }
+        .project-card-inner:hover .project-img-cover { transform: scale(1.03); }
+
+        @media (max-width: 1024px) {
+            .bento-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 640px) {
+            .bento-grid { grid-template-columns: 1fr; padding: 1rem; }
+            .card { padding: 1.5rem; }
+        }
+
+        /* col/row helpers */
+        .col-2 { grid-column: span 2; }
+        .col-4 { grid-column: span 4; }
+        .row-2 { grid-row: span 2; }
+    </style>
+</head>
+<body class="p-6 md:p-12 lg:p-20">
+
+    <div class="max-w-7xl mx-auto bento-grid">
+
+        <!-- Intro Card (col-2, row-2) -->
+        <div class="card col-2 row-2 flex flex-col justify-between" style="border:2px solid #7a8d7a22; min-height:360px;">
+            <div>
+                <div class="flex items-center gap-3 mb-8">
+                    {% if portfolio.profile_photo %}
+                    <img src="{{ 'images/profile.' + portfolio.profile_photo.rsplit('.',1)[-1] if standalone else url_for('static', filename=portfolio.profile_photo) }}"
+                         class="w-14 h-14 rounded-2xl object-cover shadow-lg"
+                         style="box-shadow: 0 4px 16px #7a8d7a44;"
+                         alt="{{ portfolio.display_name }}">
+                    {% else %}
+                    <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-white font-bold shadow-lg"
+                         style="background:#7a8d7a; box-shadow: 0 4px 16px #7a8d7a44;">
+                        {{ (portfolio.display_name or user.full_name)[:2].upper() }}
+                    </div>
+                    {% endif %}
+                    <div class="flex flex-col">
+                        {% if portfolio.availability == 'available' %}
+                        <span class="text-xs font-bold uppercase tracking-widest" style="color:#7a8d7a;">Available for hire</span>
+                        {% elif portfolio.availability == 'busy' %}
+                        <span class="text-xs font-bold uppercase tracking-widest" style="color:#b45309;">Busy but open</span>
+                        {% else %}
+                        <span class="text-xs font-bold uppercase tracking-widest text-gray-400">Not available</span>
+                        {% endif %}
+                        {% if portfolio.location %}
+                        <span class="text-sm opacity-60">{{ portfolio.location }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <h1 class="text-4xl md:text-5xl font-extrabold leading-tight tracking-tight" style="color:#2d332d;">
+                    {% if portfolio.tagline %}
+                    {{ portfolio.tagline.split(' ')[:1]|join(' ') }}
+                    <span style="color:#7a8d7a;">{{ portfolio.tagline.split(' ')[1:2]|join(' ') }}</span>
+                    {{ portfolio.tagline.split(' ')[2:]|join(' ') }}.
+                    {% else %}
+                    {{ portfolio.display_name or user.full_name }}.
+                    {% endif %}
+                </h1>
+            </div>
+            <p style="color:#4a5a4a;" class="text-lg max-w-sm leading-relaxed">
+                {{ portfolio.bio or '' }}
+            </p>
+        </div>
+
+        <!-- Projects -->
+        {% for proj in projects %}
+        <div class="card col-2 group cursor-pointer" style="background:#eef2ee; border:none; padding:0; overflow:hidden;">
+            {% if proj.primary_image %}
+            <div class="overflow-hidden" style="height:160px;">
+                <img src="{{ 'images/' + proj.primary_image.image_path.split('/')[-1] if standalone else url_for('static', filename=proj.primary_image.image_path) }}"
+                     class="project-img-cover w-full h-full object-cover" alt="{{ proj.title }}">
+            </div>
+            {% endif %}
+            <div class="p-6 flex justify-between items-center">
+                <div>
+                    <h3 class="text-2xl font-bold mb-1" style="color:#2d332d;">{{ proj.title }}</h3>
+                    {% if proj.tech_tags %}
+                    <p style="color:#7a8d7a;" class="font-medium text-sm">
+                        {{ proj.tech_tags.split(',')[0].strip() }}{% if proj.year %} · {{ proj.year }}{% endif %}
+                    </p>
+                    {% endif %}
+                </div>
+                <div class="flex gap-2 flex-col items-end">
+                    {% if proj.live_url %}
+                    <a href="{{ proj.live_url }}" target="_blank"
+                       class="p-3 rounded-full bg-white shadow-sm transition-all hover:scale-110 group-hover:bg-[#7a8d7a] hover:text-white"
+                       style="line-height:1;">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline>
+                        </svg>
+                    </a>
+                    {% endif %}
+                    {% if proj.github_url %}
+                    <a href="{{ proj.github_url }}" target="_blank"
+                       class="p-2 rounded-full bg-white shadow-sm text-xs font-bold hover:bg-[#7a8d7a] hover:text-white transition"
+                       style="line-height:1.4;">GH</a>
+                    {% endif %}
+                </div>
+            </div>
+            {% if proj.tech_tags %}
+            <div class="px-6 pb-4">
+                {% for tag in proj.tech_tags.split(',')[:4] %}
+                    {% if tag.strip() %}
+                    <span class="tag">{{ tag.strip() }}</span>
+                    {% endif %}
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+        {% endfor %}
+
+        <!-- Tech Stack Card -->
+        {% if portfolio.tech_stack %}
+        <div class="card flex flex-col justify-between">
+            <span class="text-xs uppercase font-extrabold tracking-widest" style="color:#7a8d7a;">Stack</span>
+            <div class="flex flex-wrap gap-1 mt-3">
+                {% for tag in portfolio.tech_stack.split(',') %}
+                    {% if tag.strip() %}
+                    <span class="tag">{{ tag.strip() }}</span>
+                    {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Experience Card -->
+        {% if portfolio.years_exp %}
+        <div class="card flex flex-col justify-center items-center text-center">
+            <span class="text-5xl font-black" style="color:#7a8d7a;">{{ portfolio.years_exp }}</span>
+            <span class="text-xs uppercase font-bold tracking-widest opacity-50 mt-2">Years Exp</span>
+        </div>
+        {% endif %}
+
+        <!-- Contact CTA (accent, col-1, row-2) -->
+        <div class="card card-accent col-2 flex flex-col justify-between p-8">
+            <h3 class="text-2xl font-bold leading-tight">Start a conversation</h3>
+            <p class="text-white/80 text-sm mt-2">Have a project in mind? Let's build it together.</p>
+            <a href="mailto:{{ portfolio.contact_email or user.email }}"
+               class="mt-6 inline-block bg-white font-bold py-4 px-6 rounded-2xl hover:scale-105 transition shadow-lg text-center"
+               style="color:#7a8d7a;">
+                Email Me
+            </a>
+        </div>
+
+        <!-- Quote Card -->
+        {% if portfolio.quote %}
+        <div class="card col-2 flex items-center" style="border:none; background: linear-gradient(to right, #e8eee8, white);">
+            <p class="text-xl leading-relaxed font-medium italic" style="color:#4a5a4a;">
+                "{{ portfolio.quote }}"
+            </p>
+        </div>
+        {% endif %}
+
+        <!-- Projects count stat -->
+        {% if portfolio.projects_count %}
+        <div class="card flex flex-col justify-center items-center text-center">
+            <span class="text-5xl font-black" style="color:#7a8d7a;">{{ portfolio.projects_count }}</span>
+            <span class="text-xs uppercase font-bold tracking-widest opacity-50 mt-2">Projects</span>
+        </div>
+        {% endif %}
+
+        <!-- Social Links -->
+        <div class="card flex flex-col justify-center gap-3">
+            {% if portfolio.github_url %}
+            <a href="{{ portfolio.github_url }}" target="_blank"
+               class="flex items-center gap-2 text-sm font-bold hover:text-[#7a8d7a] transition"
+               style="color:#2d332d;">
+                <span class="w-8 h-8 rounded-xl flex items-center justify-center text-xs border border-[#d1ddd1]">GH</span>
+                GitHub
+            </a>
+            {% endif %}
+            {% if portfolio.linkedin_url %}
+            <a href="{{ portfolio.linkedin_url }}" target="_blank"
+               class="flex items-center gap-2 text-sm font-bold hover:text-[#7a8d7a] transition"
+               style="color:#2d332d;">
+                <span class="w-8 h-8 rounded-xl flex items-center justify-center text-xs border border-[#d1ddd1]">in</span>
+                LinkedIn
+            </a>
+            {% endif %}
+            {% if portfolio.twitter_url %}
+            <a href="{{ portfolio.twitter_url }}" target="_blank"
+               class="flex items-center gap-2 text-sm font-bold hover:text-[#7a8d7a] transition"
+               style="color:#2d332d;">
+                <span class="w-8 h-8 rounded-xl flex items-center justify-center text-xs border border-[#d1ddd1]">𝕏</span>
+                Twitter
+            </a>
+            {% endif %}
+            {% if portfolio.website_url %}
+            <a href="{{ portfolio.website_url }}" target="_blank"
+               class="flex items-center gap-2 text-sm font-bold hover:text-[#7a8d7a] transition"
+               style="color:#2d332d;">
+                <span class="w-8 h-8 rounded-xl flex items-center justify-center text-xs border border-[#d1ddd1]">🌐</span>
+                Website
+            </a>
+            {% endif %}
+        </div>
+
+    </div>
+
+    <script>
+        // Interactive Mouse Tracking Glow
+        document.querySelectorAll('.card').forEach(card => {
+            const glow = document.createElement('div');
+            glow.className = 'glow';
+            card.appendChild(glow);
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                glow.style.left = `${e.clientX - rect.left - 75}px`;
+                glow.style.top  = `${e.clientY - rect.top  - 75}px`;
+            });
+        });
+    </script>
+</body>
+</html>
