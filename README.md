@@ -255,3 +255,4 @@ portfolio/
 - Dark/light mode toggle in admin UI
 - Mobile app
 - Portfolio analytics (views, clicks)
+# protfolio-generator
